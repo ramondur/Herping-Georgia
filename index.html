@@ -1,0 +1,669 @@
+<!-- Georgia Herping Expedition - Species Field Guide -->
+<meta charset="utf-8">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Spline+Sans+Mono:wght@400;500;600&display=swap');
+
+  :root{
+    --ink:#16211c;
+    --paper:#f3efe4;
+    --paper2:#ebe5d4;
+    --moss:#3f5d3a;
+    --moss-d:#283d24;
+    --venom:#b9472e;
+    --gold:#c69a3f;
+    --line:#cdc4ad;
+    --card:#fbf8f0;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  .gh-root{
+    background:
+      radial-gradient(circle at 12% 8%, rgba(63,93,58,.10), transparent 40%),
+      radial-gradient(circle at 88% 92%, rgba(185,71,46,.08), transparent 45%),
+      var(--paper);
+    color:var(--ink);
+    font-family:'Spline Sans Mono',monospace;
+    padding:clamp(18px,4vw,56px);
+    line-height:1.55;
+    min-height:100%;
+  }
+
+  /* ---- Header ---- */
+  .gh-hero{
+    border:2px solid var(--ink);
+    background:var(--card);
+    padding:clamp(22px,3.5vw,44px);
+    position:relative;
+    box-shadow:10px 10px 0 var(--moss-d);
+    margin-bottom:42px;
+    overflow:hidden;
+  }
+  .gh-hero::before{
+    content:"";position:absolute;inset:0;
+    background-image:radial-gradient(var(--line) 1px,transparent 1px);
+    background-size:14px 14px;opacity:.35;pointer-events:none;
+  }
+  .gh-kicker{
+    font-size:12px;letter-spacing:.42em;text-transform:uppercase;
+    color:var(--venom);font-weight:600;position:relative;
+  }
+  .gh-title{
+    font-family:'Fraunces',serif;font-weight:900;
+    font-size:clamp(34px,7vw,76px);line-height:.96;
+    letter-spacing:-.02em;margin:.12em 0 .18em;position:relative;
+  }
+  .gh-title em{color:var(--venom);font-style:italic;}
+  .gh-sub{font-size:clamp(13px,1.6vw,16px);max-width:60ch;position:relative;color:#3a463c;}
+  .gh-meta{
+    display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;position:relative;
+  }
+  .gh-chip{
+    border:1.5px solid var(--ink);background:var(--paper2);
+    padding:6px 13px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+    font-weight:500;
+  }
+  .gh-chip b{color:var(--venom);}
+
+  /* ---- Interactive map ---- */
+  .gh-mapwrap{
+    border:2px solid var(--ink);background:var(--card);
+    box-shadow:10px 10px 0 var(--moss-d);
+    margin-bottom:46px;position:relative;overflow:hidden;
+  }
+  .gh-maphead{
+    display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;
+    padding:16px 20px 12px;border-bottom:1.5px solid var(--ink);
+    background:var(--paper2);
+  }
+  .gh-maphead h2{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(20px,3vw,30px);}
+  .gh-maphead p{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--venom);font-weight:600;}
+  .gh-maphead .hint{margin-left:auto;color:#6a7263;letter-spacing:.04em;text-transform:none;font-weight:400;font-size:11px;}
+  .gh-map{
+    display:block;width:100%;height:auto;
+    background:
+      radial-gradient(circle at 30% 20%, rgba(63,93,58,.10), transparent 55%),
+      linear-gradient(160deg,#eef0e2,#e4e7d2);
+  }
+  .gh-route{fill:none;stroke:var(--venom);stroke-width:2.4;stroke-dasharray:7 6;opacity:.65;stroke-linecap:round;}
+  .gh-pin{cursor:pointer;}
+  .gh-pin .dot{
+    fill:var(--card);stroke:var(--ink);stroke-width:2;
+    transition:transform .15s ease, fill .15s ease;
+    transform-box:fill-box;transform-origin:center;
+  }
+  .gh-pin.viper .dot{fill:var(--venom);stroke:var(--moss-d);}
+  .gh-pin:hover .dot{transform:scale(1.45);fill:var(--gold);}
+  .gh-pin .lbl{
+    font-family:'Spline Sans Mono',monospace;font-size:11px;font-weight:600;
+    fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:3.5px;
+    stroke-linejoin:round;pointer-events:none;
+  }
+  .gh-leader{stroke:var(--ink);stroke-width:1;opacity:0.4;stroke-dasharray:2 2;pointer-events:none;}
+  .gh-pin:hover .gh-leader{opacity:0.75;}
+  .gh-pin .vno{
+    font-family:'Spline Sans Mono',monospace;font-size:9px;font-weight:700;
+    fill:#fff;pointer-events:none;text-anchor:middle;
+  }
+  .gh-pin .ring{fill:none;stroke:var(--gold);stroke-width:2;opacity:0;transform-box:fill-box;transform-origin:center;}
+  .gh-pin.flash .ring{animation:gh-ping 1.1s ease-out 2;}
+  @keyframes gh-ping{0%{opacity:.9;transform:scale(.6);}100%{opacity:0;transform:scale(2.6);}}
+  .gh-maplegend{
+    display:flex;gap:18px;flex-wrap:wrap;padding:11px 20px 14px;
+    border-top:1.5px solid var(--line);font-size:10px;letter-spacing:.1em;
+    text-transform:uppercase;color:#5c6657;
+  }
+  .gh-maplegend span{display:inline-flex;align-items:center;gap:7px;}
+  .gh-mldot{width:13px;height:13px;border:2px solid var(--ink);border-radius:50%;}
+  .gh-mldot.v{background:var(--venom);}
+  .gh-mldot.s{background:var(--card);}
+
+  /* ---- Day blocks ---- */
+  .gh-day{margin-bottom:54px;position:relative;scroll-margin-top:18px;}
+  .gh-day.gh-hi .gh-dayhead{animation:gh-hl 1.6s ease;}
+  @keyframes gh-hl{0%,100%{background:transparent;}25%{background:rgba(198,154,63,.28);}}
+  .gh-dayhead{
+    display:flex;align-items:baseline;gap:18px;flex-wrap:wrap;
+    border-bottom:2px solid var(--ink);padding-bottom:12px;margin-bottom:8px;
+  }
+  .gh-daynum{
+    font-family:'Fraunces',serif;font-weight:900;font-size:clamp(30px,5vw,54px);
+    line-height:1;color:var(--moss-d);
+  }
+  .gh-daynum span{color:var(--gold);}
+  .gh-dayname{font-family:'Fraunces',serif;font-style:italic;font-size:clamp(18px,2.6vw,28px);font-weight:600;}
+  .gh-dayroute{
+    font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--venom);
+    margin-left:auto;font-weight:600;
+  }
+  .gh-daynote{font-size:13px;color:#42503f;margin:14px 0 22px;max-width:80ch;}
+  .gh-drive{
+    display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;
+    margin-top:12px;padding:7px 13px;border:1.5px solid var(--venom);
+    background:rgba(185,71,46,.06);font-size:12px;color:#42503f;letter-spacing:.02em;
+  }
+  .gh-drive b{color:var(--venom);font-weight:600;}
+  .gh-driveicon{color:var(--venom);transform:rotate(90deg);font-size:9px;}
+  .gh-drivekm{color:#8a8064;font-size:11px;}
+  .gh-daynote .star{color:var(--venom);font-weight:600;}
+
+  /* ---- Grid + cards ---- */
+  .gh-grid{
+    display:grid;gap:18px;
+    grid-template-columns:repeat(auto-fill,minmax(230px,1fr));
+  }
+  .gh-card{
+    border:1.5px solid var(--ink);background:var(--card);
+    display:flex;flex-direction:column;overflow:hidden;
+    transition:transform .18s ease, box-shadow .18s ease;
+  }
+  .gh-card:hover{transform:translate(-3px,-3px);box-shadow:6px 6px 0 var(--moss);}
+  .gh-card.target{box-shadow:5px 5px 0 var(--venom);border-color:var(--venom);}
+  .gh-card.target:hover{box-shadow:8px 8px 0 var(--venom);}
+
+  .gh-photo{
+    position:relative;aspect-ratio:4/3;background:var(--paper2);
+    overflow:hidden;border-bottom:1.5px solid var(--ink);
+    display:block;text-decoration:none;
+  }
+  a.gh-photo{cursor:pointer;}
+  a.gh-photo[href]{cursor:zoom-in;}
+  .gh-photo img{
+    width:100%;height:100%;object-fit:cover;display:block;
+    opacity:0;transition:opacity .5s ease, transform .35s ease;
+  }
+  .gh-photo img.loaded{opacity:1;}
+  a.gh-photo:hover img.loaded{transform:scale(1.06);}
+  .gh-viewcue{
+    position:absolute;top:8px;right:8px;z-index:3;
+    background:rgba(22,33,28,.82);color:#fff;font-size:8.5px;font-weight:600;
+    letter-spacing:.12em;text-transform:uppercase;padding:4px 8px;
+    opacity:0;transform:translateY(-3px);transition:opacity .2s ease, transform .2s ease;
+    pointer-events:none;display:flex;align-items:center;gap:5px;
+  }
+  a.gh-photo[href]:hover .gh-viewcue{opacity:1;transform:translateY(0);}
+  .gh-ph-state{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    flex-direction:column;gap:8px;font-size:10px;letter-spacing:.18em;
+    text-transform:uppercase;color:#8a8064;text-align:center;padding:14px;
+  }
+  .gh-spin{
+    width:22px;height:22px;border:2.5px solid var(--line);border-top-color:var(--moss);
+    border-radius:50%;animation:gh-rot .8s linear infinite;
+  }
+  @keyframes gh-rot{to{transform:rotate(360deg);}}
+  .gh-badge{
+    position:absolute;top:8px;left:8px;z-index:2;
+    background:var(--venom);color:#fff;font-size:9px;font-weight:600;
+    letter-spacing:.14em;text-transform:uppercase;padding:4px 8px;
+  }
+  .gh-badge.amph{background:var(--moss);}
+  a.gh-photo[href]:hover .gh-viewcue{opacity:1;transform:translateY(0);}
+  .gh-credit{
+    position:absolute;bottom:0;right:0;z-index:2;
+    background:rgba(22,33,28,.74);color:#e9e4d2;font-size:8px;letter-spacing:.04em;
+    padding:2px 6px;max-width:90%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .gh-credit a{color:#e9e4d2;text-decoration:none;}
+  .gh-body{padding:13px 14px 15px;display:flex;flex-direction:column;gap:3px;flex:1;}
+  .gh-sci{font-family:'Fraunces',serif;font-style:italic;font-weight:600;font-size:16px;line-height:1.15;}
+  .gh-com{font-size:11px;letter-spacing:.04em;color:#5c6657;}
+  .gh-tag{margin-top:auto;padding-top:9px;font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;color:#9a9075;}
+  .gh-link{
+    margin-top:7px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--moss-d);text-decoration:none;border-bottom:1px solid var(--line);
+    align-self:flex-start;padding-bottom:1px;
+  }
+  .gh-link:hover{color:var(--venom);border-color:var(--venom);}
+
+  .gh-foot{
+    margin-top:30px;border-top:2px solid var(--ink);padding-top:16px;
+    font-size:11px;color:#5c6657;letter-spacing:.04em;display:flex;
+    flex-wrap:wrap;gap:6px 20px;justify-content:space-between;
+  }
+  .gh-foot b{color:var(--venom);}
+  .gh-legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:6px;}
+  .gh-legend span{display:inline-flex;align-items:center;gap:6px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;}
+  .gh-dot{width:11px;height:11px;border:1.5px solid var(--ink);}
+  .gh-dot.t{background:var(--venom);}
+  .gh-dot.a{background:var(--moss);}
+  .gh-dot.r{background:var(--paper2);}
+</style>
+
+<div class="gh-root">
+  <header class="gh-hero">
+    <div class="gh-kicker">Field Guide &middot; June Expedition</div>
+    <h1 class="gh-title">Herping <em>Georgia</em></h1>
+    <p class="gh-sub">Eleven days across the Caucasus chasing seven vipers and a wealth of lizards, snakes, terrapins and amphibians &mdash; from the high snow-fed valleys of Kazbegi to the Black Sea slopes and the dry eastern steppe. Photos load live from the GBIF biodiversity network.</p>
+    <div class="gh-meta">
+      <div class="gh-chip"><b>7</b> &nbsp;viper targets</div>
+      <div class="gh-chip"><b>11</b> &nbsp;days</div>
+      <div class="gh-chip">Tbilisi &rarr; Kazbegi &rarr; Borjomi &rarr; Batumi &rarr; Ninotsminda &rarr; Tbilisi</div>
+    </div>
+    <div class="gh-legend">
+      <span><i class="gh-dot t"></i> Target species</span>
+      <span><i class="gh-dot a"></i> Amphibian</span>
+      <span><i class="gh-dot r"></i> Reptile / other</span>
+    </div>
+  </header>
+
+  <div class="gh-mapwrap">
+    <div class="gh-maphead">
+      <h2>The Route</h2>
+      <p>8 stops &middot; 7 vipers</p>
+      <span class="hint">Tap any pin to jump to that day &darr; &middot; red badges show drive times</span>
+    </div>
+    <svg class="gh-map" id="gh-map" viewBox="0 0 1000 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Map of Georgia herping route"></svg>
+    <div class="gh-maplegend">
+      <span><i class="gh-mldot v"></i> Viper target site</span>
+      <span><i class="gh-mldot s"></i> Other stop</span>
+      <span style="color:#8a8064">Real country outline; pins at true coordinates</span>
+    </div>
+  </div>
+
+  <div id="gh-days"></div>
+
+  <footer class="gh-foot">
+    <div>Photos &amp; occurrence data via the <b>GBIF</b> network (iNaturalist &amp; others), fetched live &middot; tap any card for the species page.</div>
+    <div>Scientific names follow the itinerary. Taxonomy of vipers is contested &mdash; counts vary by author.</div>
+  </footer>
+</div>
+
+<script>
+const DAYS = [
+  { n:1, date:"15th", name:"Arrival & Tbilisi lowlands", route:"Tbilisi Airport",
+    note:"Pick-up 14:00, then straight into the field for lowland reptiles. Night option for amphibians.",
+    sp:[
+      {s:"Testudo graeca", c:"Spur-thighed tortoise", t:"target"},
+      {s:"Mauremys caspica", c:"Caspian turtle", t:"target"},
+      {s:"Emys orbicularis", c:"European pond turtle"},
+      {s:"Lacerta strigata", c:"Caucasian emerald lizard"},
+      {s:"Pseudopus apodus", c:"European glass lizard"},
+      {s:"Natrix tessellata", c:"Dice snake"},
+      {s:"Natrix natrix", c:"Grass snake"},
+      {s:"Platyceps najadum", c:"Dahl's whip snake"},
+      {s:"Eryx jaculus", c:"Javelin sand boa"},
+      {s:"Dolichophis schmidti", c:"Red-bellied racer"},
+      {s:"Telescopus fallax", c:"European cat snake"},
+      {s:"Pelobates syriacus", c:"Eastern spadefoot", t:"amph"},
+    ]},
+  { n:2, date:"16th", name:"North to Kazbegi", route:"Tbilisi \u2192 Stepantsminda",
+    drive:{from:"Tbilisi",time:"~3.5 hr",km:"~155 km"},
+    note:"~3.5 hr drive into the high Caucasus. First viper target on the mountain slopes.",
+    sp:[
+      {s:"Vipera dinniki", c:"Dinnik's viper \u2014 VIPER #1", t:"target"},
+      {s:"Coronella austriaca", c:"Smooth snake"},
+      {s:"Darevskia rudis", c:"Rough rock lizard"},
+      {s:"Darevskia caucasica", c:"Caucasian rock lizard"},
+    ]},
+  { n:3, date:"17th", name:"Kazbegi to Borjomi", route:"Stepantsminda \u2192 Borjomi",
+    drive:{from:"Kazbegi",time:"~4.5 hr",km:"~250 km"},
+    note:"Morning retry for Dinnik's viper, then ~4.5 hr drive. Borjomi is a superb amphibian site at night.",
+    sp:[
+      {s:"Vipera transcaucasiana", c:"Transcaucasian viper \u2014 VIPER #2", t:"target"},
+      {s:"Hemorrhois ravergieri", c:"Spotted whip snake"},
+      {s:"Zamenis hohenackeri", c:"Transcaucasian rat snake"},
+      {s:"Lacerta media", c:"Three-lined lizard"},
+      {s:"Paralaudakia caucasia", c:"Caucasian agama"},
+      {s:"Mertensiella caucasica", c:"Caucasian salamander", t:"amph"},
+      {s:"Ommatotriton ophryticus", c:"Northern banded newt", t:"amph"},
+      {s:"Pelodytes caucasicus", c:"Caucasian parsley frog", t:"amph"},
+      {s:"Triturus karelinii", c:"Southern crested newt", t:"amph"},
+    ]},
+  { n:4, date:"18th", name:"Borjomi to Batumi", route:"Borjomi \u2192 Batumi",
+    drive:{from:"Borjomi",time:"~4 hr",km:"~225 km"},
+    note:"Morning herping, then ~4 hr to the Black Sea. Streams may hold a rare endemic salamander.",
+    sp:[
+      {s:"Vipera kaznakovi", c:"Caucasus viper \u2014 VIPER #3", t:"target"},
+      {s:"Mertensiella djanaschvilii", c:"Djanashvili's salamander", t:"amph"},
+    ]},
+  { n:5, date:"19th", name:"Kaznakov's viper country", route:"Batumi region",
+    note:"Early start \u2014 Kaznakov's viper basks on and around the ferns before it gets hot. Move fast!",
+    sp:[
+      {s:"Vipera kaznakovi", c:"Caucasus viper (main shot)", t:"target"},
+      {s:"Zamenis longissimus", c:"Aesculapian snake"},
+      {s:"Anguis colchica", c:"Eastern slow worm"},
+      {s:"Darevskia derjugini", c:"Artvin lizard"},
+    ]},
+  { n:6, date:"20th", name:"Batumi to Ninotsminda", route:"Batumi \u2192 Ninotsminda",
+    drive:{from:"Batumi",time:"~6 hr",km:"~300 km",note:"longest drive"},
+    note:"Another morning for Kaznakov's viper, then the longest drive (~6 hr) south. Night herping en route.",
+    sp:[
+      {s:"Vipera kaznakovi", c:"Caucasus viper (last chance)", t:"target"},
+    ]},
+  { n:7, date:"21st", name:"Darevsky's viper & the border lake", route:"Ninotsminda",
+    note:"Cars as far as they go, then on foot to rocky scree for the vipers. Afternoon at a lake near Turkey.",
+    sp:[
+      {s:"Vipera darevskii", c:"Darevsky's viper \u2014 VIPER #4", t:"target"},
+      {s:"Darevskia valentini", c:"Valentin's lizard"},
+      {s:"Lacerta agilis", c:"Sand lizard"},
+    ]},
+  { n:8, date:"22nd", name:"Eriwan & blunt-nosed vipers", route:"Ninotsminda \u2192 Shulaveri \u2192 Tbilisi",
+    drive:{from:"Ninotsminda via Shulaveri",time:"~4 hr total",km:"~205 km"},
+    note:"Morning for the rarest viper of the trip, then a detour to Shulaveri (~3 hr) for the big blunt-nosed viper.",
+    sp:[
+      {s:"Vipera eriwanensis", c:"Armenian steppe viper \u2014 VIPER #5", t:"target"},
+      {s:"Macrovipera lebetinus", c:"Blunt-nosed viper \u2014 VIPER #6", t:"target"},
+    ]},
+  { n:9, date:"23rd", name:"Steppe viper & rare snakes", route:"Tbilisi \u2192 Dedoplistskaro",
+    drive:{from:"Tbilisi",time:"~2 hr",km:"~140 km"},
+    note:"~2 hr to the dry east. Renard's viper under rocks, plus one of the region's rarest snakes.",
+    sp:[
+      {s:"Vipera renardi", c:"Steppe viper \u2014 VIPER #7", t:"target"},
+      {s:"Elaphe urartica", c:"Urartian rat snake", t:"target"},
+      {s:"Macrovipera lebetinus", c:"Blunt-nosed viper (evening retry)"},
+    ]},
+  { n:10, date:"24th", name:"Hills of Udabno", route:"Dedoplistskaro \u2192 Udabno \u2192 Tbilisi",
+    drive:{from:"Dedoplistskaro",time:"~2 hr",km:"~95 km"},
+    note:"Morning retry if needed, then ~2 hr to the Armenia border. Watch the roadside on the way.",
+    sp:[
+      {s:"Elaphe urartica", c:"Urartian rat snake"},
+      {s:"Dolichophis schmidti", c:"Red-bellied racer"},
+      {s:"Macrovipera lebetinus", c:"Blunt-nosed viper"},
+    ]},
+  { n:11, date:"25th", name:"Final morning & farewells", route:"Tbilisi",
+    note:"Breakfast, a last morning herping the green zones around the city, goodbyes after lunch.",
+    sp:[
+      {s:"Lacerta strigata", c:"Caucasian emerald lizard"},
+      {s:"Natrix natrix", c:"Grass snake"},
+    ]},
+];
+
+/* ---------- Build DOM ---------- */
+const root = document.getElementById('gh-days');
+const cards = []; // {el, species}
+
+DAYS.forEach(day=>{
+  const d = document.createElement('section');
+  d.className='gh-day';
+  d.id = 'day-'+day.n;
+  const cls = day.note.replace(/Kaznakov's viper|fast!/g, m=>`<span class="star">${m}</span>`);
+  const driveHtml = day.drive
+    ? `<div class="gh-drive"><span class="gh-driveicon" aria-hidden="true">&#9650;</span> Drive from ${day.drive.from}: <b>${day.drive.time}</b><span class="gh-drivekm">${day.drive.km}${day.drive.note?' &middot; '+day.drive.note:''}</span></div>`
+    : '';
+  d.innerHTML = `
+    <div class="gh-dayhead">
+      <div class="gh-daynum">DAY <span>${day.n}</span></div>
+      <div class="gh-dayname">${day.name}</div>
+      <div class="gh-dayroute">${day.route} &middot; ${day.date}</div>
+    </div>
+    ${driveHtml}
+    <p class="gh-daynote">${cls}</p>
+    <div class="gh-grid"></div>`;
+  const grid = d.querySelector('.gh-grid');
+  day.sp.forEach(sp=>{
+    const isT = sp.t==='target', isA = sp.t==='amph';
+    const card = document.createElement('article');
+    card.className='gh-card'+(isT?' target':'');
+    const badge = isT?'<div class="gh-badge">Target</div>':(isA?'<div class="gh-badge amph">Amphibian</div>':'');
+    card.innerHTML = `
+      <a class="gh-photo" rel="noopener">
+        ${badge}
+        <div class="gh-viewcue">iNaturalist &rarr;</div>
+        <div class="gh-ph-state"><div class="gh-spin"></div><span>loading</span></div>
+        <img alt="${sp.s}">
+        <div class="gh-credit" style="display:none"></div>
+      </a>
+      <div class="gh-body">
+        <div class="gh-sci">${sp.s}</div>
+        <div class="gh-com">${sp.c}</div>
+        <a class="gh-link" target="_blank" rel="noopener"
+           href="https://www.inaturalist.org/search?q=${encodeURIComponent(sp.s)}">View on iNaturalist &rarr;</a>
+      </div>`;
+    grid.appendChild(card);
+    cards.push({el:card, species:sp.s});
+  });
+  root.appendChild(d);
+});
+
+/* ---------- Build the interactive route map ---------- */
+const GEORGIA_PATH = "M280.5,264.0 L274.2,225.2 L272.1,218.6 L269.0,213.0 L264.9,208.7 L259.9,205.8 L250.6,204.1 L248.6,203.0 L246.6,201.1 L243.6,199.5 L240.5,198.3 L238.1,198.0 L236.6,198.4 L234.2,199.9 L232.6,200.2 L231.3,199.4 L225.7,191.0 L222.9,180.8 L217.8,171.9 L215.7,167.2 L212.7,167.3 L207.8,169.4 L204.8,168.4 L201.1,162.8 L199.0,161.5 L198.9,160.7 L196.0,155.7 L195.2,155.1 L186.3,151.6 L174.0,149.9 L168.3,150.2 L164.3,151.2 L162.8,151.3 L161.3,150.8 L159.0,148.4 L157.7,147.9 L157.2,147.5 L155.1,145.2 L154.0,144.4 L152.8,144.0 L148.9,143.3 L139.1,138.6 L134.5,138.1 L131.3,142.2 L130.1,140.8 L128.3,136.4 L127.1,134.2 L124.3,131.4 L123.1,129.6 L123.7,124.4 L121.7,119.5 L119.1,115.0 L117.1,112.6 L113.3,110.9 L106.6,108.9 L102.6,104.9 L100.9,104.1 L95.2,103.2 L91.4,101.6 L88.5,101.0 L89.1,98.1 L97.5,76.7 L99.1,74.1 L102.1,72.2 L110.4,70.0 L118.8,70.0 L149.1,81.1 L153.9,81.7 L157.8,80.7 L165.7,76.6 L170.2,76.1 L173.8,77.9 L174.8,78.7 L181.0,83.4 L193.6,87.7 L197.5,89.9 L214.3,103.2 L218.1,104.2 L230.9,102.5 L235.1,103.4 L239.0,105.3 L242.8,108.4 L247.1,110.3 L255.8,108.6 L259.6,110.0 L260.7,111.6 L262.4,115.5 L263.6,117.2 L265.3,118.5 L271.7,120.5 L275.0,122.4 L280.4,128.0 L283.7,129.8 L288.2,130.2 L297.2,129.0 L301.7,129.5 L309.7,131.8 L313.5,132.1 L322.1,131.2 L325.7,131.4 L329.2,132.3 L333.1,134.2 L336.9,135.4 L340.9,135.6 L344.8,134.8 L354.5,129.4 L355.2,129.1 L358.3,128.1 L379.1,126.4 L380.0,126.5 L387.4,127.5 L394.4,132.2 L397.6,135.4 L401.2,138.1 L408.7,142.3 L411.0,142.8 L412.8,142.1 L416.1,139.0 L418.2,138.0 L422.0,137.9 L427.8,136.2 L432.6,136.3 L437.4,137.5 L440.8,139.7 L444.2,143.0 L447.8,145.3 L458.3,149.2 L458.3,151.4 L457.3,154.1 L457.0,156.8 L458.1,158.5 L464.2,162.7 L477.3,175.1 L479.7,176.4 L482.1,177.7 L505.6,184.3 L517.1,187.5 L521.7,188.7 L530.2,192.8 L532.2,194.6 L537.3,200.6 L539.6,202.1 L551.0,204.8 L554.2,206.5 L556.5,207.6 L557.8,212.4 L555.0,216.4 L550.7,219.5 L547.3,222.9 L546.9,227.8 L550.4,232.1 L555.9,233.6 L561.9,234.0 L566.9,235.3 L569.7,237.5 L571.2,238.7 L573.5,239.8 L575.8,239.5 L577.6,237.9 L580.7,233.7 L582.3,231.8 L587.7,229.3 L599.4,228.8 L603.7,227.5 L605.1,227.1 L606.9,225.3 L609.2,223.0 L611.4,218.3 L614.3,214.9 L625.2,214.7 L630.2,213.1 L639.7,207.9 L643.3,207.0 L649.4,206.5 L654.7,207.1 L659.3,208.6 L659.7,208.8 L664.3,211.4 L666.2,212.9 L669.8,216.8 L671.3,219.0 L674.3,228.7 L675.8,230.3 L676.9,229.1 L678.9,220.0 L682.4,212.3 L683.2,209.6 L686.3,205.4 L691.7,206.5 L705.1,216.1 L707.3,217.2 L709.5,217.6 L711.8,217.2 L712.9,216.7 L716.3,215.2 L718.7,214.9 L722.7,216.4 L726.2,219.5 L738.3,234.1 L739.6,236.4 L740.6,238.5 L741.9,241.6 L743.2,243.5 L747.3,245.2 L752.5,244.4 L762.4,241.5 L769.5,241.6 L779.7,243.4 L789.3,247.2 L794.3,253.2 L794.3,253.3 L793.9,257.2 L779.8,294.2 L781.1,298.1 L784.8,300.5 L789.7,302.8 L803.2,312.3 L811.7,314.5 L813.4,316.2 L816.9,324.8 L818.2,326.7 L819.9,327.6 L822.2,327.8 L823.0,327.4 L824.7,326.1 L825.7,325.9 L826.5,326.3 L828.5,328.1 L829.6,328.6 L831.8,328.5 L833.5,328.1 L834.7,328.9 L835.5,332.5 L838.5,333.9 L842.2,334.0 L849.4,332.5 L849.5,332.5 L849.5,332.5 L850.5,332.2 L851.6,332.1 L852.6,332.2 L853.8,332.5 L857.0,335.1 L862.4,341.6 L865.9,343.2 L873.2,343.8 L876.2,345.5 L879.1,349.6 L874.5,359.3 L871.8,363.7 L866.6,370.2 L864.8,371.8 L862.8,372.8 L860.3,373.0 L854.5,371.7 L851.8,372.0 L849.5,374.5 L848.3,380.2 L848.4,388.6 L849.9,396.1 L853.2,398.9 L854.3,398.0 L854.9,396.5 L855.7,395.2 L857.4,395.1 L857.7,396.1 L860.4,401.4 L860.6,402.6 L861.6,409.0 L862.7,412.6 L864.8,415.4 L871.2,419.9 L872.6,420.6 L875.1,421.2 L880.9,426.7 L892.8,431.8 L898.9,435.5 L900.8,440.1 L902.7,439.3 L903.6,439.9 L903.7,440.0 L904.5,441.4 L906.9,444.1 L910.7,450.1 L911.5,452.6 L911.1,452.8 L910.1,452.6 L909.1,453.9 L908.8,455.2 L908.7,458.1 L908.4,459.2 L907.7,460.2 L906.1,461.8 L905.3,462.8 L904.2,467.3 L903.5,473.0 L902.5,478.3 L901.8,479.3 L900.1,481.7 L897.7,482.1 L895.4,481.5 L893.0,481.2 L890.4,482.9 L889.0,485.5 L888.3,488.1 L887.2,489.9 L884.5,490.0 L882.3,488.6 L878.9,483.9 L876.9,482.1 L869.6,479.6 L867.1,478.1 L859.8,471.4 L856.3,466.8 L854.3,464.9 L852.1,464.1 L842.9,464.2 L840.2,464.8 L837.0,466.8 L833.8,469.0 L831.4,469.9 L828.4,470.1 L822.5,469.4 L804.3,462.7 L798.1,458.8 L795.7,457.3 L790.7,452.9 L787.7,448.2 L790.5,444.7 L793.3,443.7 L795.0,442.7 L794.9,441.7 L792.0,440.5 L784.0,438.9 L766.4,431.9 L762.4,428.0 L760.6,426.0 L758.8,425.6 L754.8,426.9 L752.3,427.1 L750.4,426.7 L744.5,423.6 L742.2,422.4 L738.2,422.2 L734.2,423.6 L715.6,439.3 L703.9,449.1 L702.4,450.1 L699.6,452.7 L698.1,453.7 L693.4,453.9 L681.6,452.0 L679.2,454.4 L680.2,456.8 L684.8,459.0 L685.7,460.2 L686.1,460.9 L684.9,462.7 L681.7,463.1 L663.7,462.7 L658.6,460.6 L656.1,460.3 L653.5,461.5 L651.9,463.7 L650.4,466.3 L648.6,468.0 L646.1,467.2 L645.4,466.0 L645.0,464.3 L644.3,463.0 L643.0,463.0 L642.2,463.7 L639.7,466.5 L636.7,467.4 L634.0,467.2 L631.3,466.2 L624.8,462.1 L623.2,461.9 L621.8,462.4 L620.8,463.3 L619.9,464.4 L618.8,465.2 L615.9,465.7 L613.6,464.8 L607.7,460.6 L604.4,459.2 L603.0,459.2 L601.6,460.2 L601.3,461.5 L601.2,462.9 L600.6,464.5 L598.6,466.5 L596.2,467.8 L593.6,468.3 L588.4,466.8 L586.0,467.0 L581.1,469.3 L578.2,470.0 L578.2,470.0 L575.5,470.7 L564.1,470.9 L558.9,473.2 L553.2,478.3 L550.8,479.4 L547.8,479.6 L527.8,476.7 L522.5,476.9 L515.9,479.7 L514.7,480.0 L513.5,480.0 L512.3,479.6 L513.7,475.3 L511.9,471.4 L508.6,468.3 L505.3,466.3 L501.4,465.2 L497.8,465.5 L486.5,468.7 L484.8,467.4 L481.8,460.0 L479.3,457.1 L476.9,456.8 L474.2,457.1 L470.9,456.0 L477.5,452.6 L479.3,451.0 L481.0,448.6 L480.8,447.7 L477.2,447.2 L473.4,445.4 L467.5,440.1 L458.5,433.8 L456.7,431.8 L453.1,424.8 L452.1,423.7 L451.0,423.3 L450.4,422.6 L449.9,421.9 L449.2,421.2 L445.6,419.9 L444.6,419.4 L443.6,417.5 L442.9,415.4 L442.0,414.3 L440.4,415.4 L437.4,418.9 L435.1,418.2 L432.7,415.6 L429.6,413.7 L430.6,412.0 L433.0,409.9 L434.0,408.7 L434.5,407.2 L434.8,405.6 L435.2,403.9 L436.2,402.4 L433.8,401.2 L416.7,399.7 L410.5,400.3 L408.1,401.1 L407.5,401.2 L407.4,401.3 L404.9,403.2 L403.6,406.0 L402.5,412.8 L401.3,415.5 L398.6,418.3 L394.9,424.0 L392.4,425.7 L390.9,425.8 L389.3,425.8 L367.8,417.3 L361.7,417.7 L358.8,417.4 L356.7,415.5 L355.0,414.4 L353.1,414.3 L349.3,415.5 L347.5,414.6 L345.8,414.4 L344.1,414.6 L342.3,415.5 L338.0,416.8 L329.2,413.4 L324.2,415.5 L322.6,416.8 L318.7,422.4 L313.8,426.6 L312.6,427.3 L311.1,426.7 L306.2,422.1 L304.6,421.5 L301.0,421.1 L299.6,420.5 L299.1,419.4 L299.1,418.1 L299.2,416.8 L299.1,416.2 L298.1,416.2 L295.1,417.6 L291.4,417.9 L289.8,417.6 L276.8,412.0 L284.8,397.3 L288.4,392.4 L295.8,387.5 L297.9,382.5 L303.6,372.9 L304.0,371.0 L304.0,369.5 L304.1,368.1 L304.9,366.7 L306.9,363.9 L307.6,362.5 L307.8,361.0 L307.8,347.6 L307.8,346.9 L306.4,336.4 L306.1,332.7 L305.6,330.4 L300.6,321.6 L296.9,315.0 L295.6,313.9 L294.3,312.5 L293.7,309.4 L293.5,303.7 L292.5,296.2 L286.0,273.5 L285.5,272.5 L284.7,271.2 L281.4,267.9 L280.9,266.8 L280.5,264.0 Z";
+
+// Pin positions are pre-projected (WGS84 -> SVG) to match the outline exactly.
+const STOPS = [
+  {name:"Tbilisi",        x:699.3, y:386.3, days:[1, 11], dayLabel:"Days 1 & 11", viper:null, anchor:1,  lx:699.3, ly:358,  lblAnchor:"middle", leader:true},
+  {name:"Kazbegi",        x:659.6, y:222.2, days:[2, 3],  dayLabel:"Days 2-3",    viper:"1",  anchor:2,  lx:675,   ly:218,  lblAnchor:"start",  leader:false},
+  {name:"Borjomi",        x:485.7, y:354.6, days:[3, 4],  dayLabel:"Days 3-4",    viper:"2",  anchor:3,  lx:470,   ly:351,  lblAnchor:"end",    leader:false},
+  {name:"Batumi",         x:291.5, y:390.1, days:[4, 5, 6],dayLabel:"Days 4-6",   viper:"3",  anchor:4,  lx:276,   ly:387,  lblAnchor:"end",    leader:false},
+  {name:"Ninotsminda",    x:531.1, y:453.3, days:[6, 7, 8],dayLabel:"Days 6-8",   viper:"4 & 5",anchor:7, lx:531.1, ly:500,  lblAnchor:"middle", leader:true},
+  {name:"Shulaveri",      x:683.1, y:434.8, days:[8],     dayLabel:"Day 8",       viper:"6",  anchor:8,  lx:660,   ly:467,  lblAnchor:"middle", leader:true},
+  {name:"Dedoplistskaro", x:839.0, y:420.1, days:[9, 10], dayLabel:"Days 9-10",   viper:"7",  anchor:9,  lx:845,   ly:447,  lblAnchor:"start",  leader:true},
+  {name:"Udabno",         x:749.8, y:413.0, days:[10],    dayLabel:"Day 10",      viper:null, anchor:10, lx:768,   ly:392,  lblAnchor:"start",  leader:true}
+];
+
+const svg = document.getElementById('gh-map');
+const NS="http://www.w3.org/2000/svg";
+function el(tag,attrs){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,String(attrs[k]));return e;}
+
+// Black Sea wash on the west
+svg.appendChild(el('rect',{x:0,y:0,width:230,height:560,fill:'#cfe0e0',opacity:0.45}));
+const sea=el('text',{x:120,y:300,['text-anchor']:'middle',['font-family']:'Fraunces, serif',['font-style']:'italic',['font-size']:17,fill:'#5b7d82',opacity:0.7});
+sea.textContent='Black Sea'; svg.appendChild(sea);
+
+// Country outline (filled) with soft shadow
+const shadow=el('path',{d:GEORGIA_PATH,fill:'#283d24',opacity:0.18,transform:'translate(5,7)'});
+svg.appendChild(shadow);
+const land=el('path',{d:GEORGIA_PATH,fill:'#e7ead6',stroke:'#283d24',['stroke-width']:2,['stroke-linejoin']:'round'});
+svg.appendChild(land);
+
+// route polyline in travel order
+const order=["Tbilisi","Kazbegi","Borjomi","Batumi","Ninotsminda","Shulaveri","Dedoplistskaro","Udabno","Tbilisi"];
+const byName=Object.fromEntries(STOPS.map(s=>[s.name,s]));
+const pts=order.map(n=>byName[n].x.toFixed(1)+','+byName[n].y.toFixed(1)).join(' ');
+svg.appendChild(el('polyline',{points:pts,class:'gh-route'}));
+
+// drive legs (durations from the itinerary; distances approximate by road)
+const LEGS=[
+  {from:"Tbilisi",to:"Kazbegi",        time:"~3.5 hr", km:"~155 km", note:"Georgian Military Highway north into the high Caucasus"},
+  {from:"Kazbegi",to:"Borjomi",        time:"~4.5 hr", km:"~250 km", note:"Back south-west; stops for herping en route"},
+  {from:"Borjomi",to:"Batumi",         time:"~4 hr",   km:"~225 km", note:"Down to the Black Sea coast"},
+  {from:"Batumi",to:"Ninotsminda",     time:"~6 hr",   km:"~300 km", note:"Longest drive of the trip; dinner & night herping on the way"},
+  {from:"Ninotsminda",to:"Shulaveri",  time:"~3 hr",   km:"~150 km", note:"East toward the Armenian-border lowlands"},
+  {from:"Shulaveri",to:"Tbilisi",      time:"~1 hr",   km:"~55 km",  note:"Night in the capital"},
+  {from:"Tbilisi",to:"Dedoplistskaro", time:"~2 hr",   km:"~140 km", note:"Into the dry eastern steppe"},
+  {from:"Dedoplistskaro",to:"Udabno",  time:"~2 hr",   km:"~95 km",  note:"Watch the roadside for snakes"},
+  {from:"Udabno",to:"Tbilisi",         time:"~1.5 hr", km:"~85 km",  note:"Return for the final night"},
+];
+
+// show a small time badge at the midpoint of the clearer legs (skip the crowded SE cluster on-map)
+const showOnMap = new Set(["Tbilisi>Kazbegi","Kazbegi>Borjomi","Borjomi>Batumi","Batumi>Ninotsminda"]);
+LEGS.forEach(L=>{
+  if(!showOnMap.has(L.from+">"+L.to)) return;
+  const a=byName[L.from], b=byName[L.to];
+  const mx=(a.x+b.x)/2, my=(a.y+b.y)/2;
+  const w=L.time.length*6.2+12;
+  const bg=el('rect',{x:mx-w/2,y:my-9,width:w,height:16,rx:8,fill:'var(--card)',stroke:'var(--venom)',['stroke-width']:1,opacity:0.95});
+  svg.appendChild(bg);
+  const t=el('text',{x:mx,y:my+3,['text-anchor']:'middle',['font-family']:'Spline Sans Mono, monospace',['font-size']:9.5,['font-weight']:600,fill:'var(--venom)'});
+  t.textContent=L.time; svg.appendChild(t);
+});
+
+// compass (top-left, out of the way of the legend)
+const comp=el('text',{x:54,y:44,['text-anchor']:'middle',['font-family']:'Fraunces, serif',['font-size']:22,['font-style']:'italic',fill:'#283d24',opacity:0.6});
+comp.textContent='N'; svg.appendChild(comp);
+svg.appendChild(el('line',{x1:54,y1:48,x2:54,y2:68,stroke:'#283d24',['stroke-width']:1.5,opacity:0.6}));
+svg.appendChild(el('polygon',{points:'54,26 51,33 57,33',fill:'#283d24',opacity:0.6}));
+
+// ---- viper key (top-right) ----
+const VIPERS=[
+  ["1","Vipera dinniki","Dinnik's viper"],
+  ["2","Vipera transcaucasiana","Transcaucasian viper"],
+  ["3","Vipera kaznakovi","Caucasus viper"],
+  ["4","Vipera darevskii","Darevsky's viper"],
+  ["5","Vipera eriwanensis","Armenian steppe viper"],
+  ["6","Macrovipera lebetinus","Blunt-nosed viper"],
+  ["7","Vipera renardi","Steppe viper"],
+];
+const legX=802, legY=18, legW=190, rowH=22, padTop=32;
+const legH=padTop + VIPERS.length*rowH + 8;
+const leg=el('g',{class:'gh-viperkey'});
+leg.appendChild(el('rect',{x:legX,y:legY,width:legW,height:legH,rx:6,fill:'var(--card)',stroke:'var(--ink)',['stroke-width']:1.5,opacity:0.96}));
+const legTitle=el('text',{x:legX+12,y:legY+20,['font-family']:'Fraunces, serif',['font-weight']:900,['font-size']:13,fill:'var(--ink)'});
+legTitle.textContent='The 7 Vipers'; leg.appendChild(legTitle);
+VIPERS.forEach((v,i)=>{
+  const ry=legY+padTop+i*rowH;
+  // numbered dot
+  leg.appendChild(el('circle',{cx:legX+18,cy:ry,r:7.5,fill:'var(--venom)',stroke:'var(--moss-d)',['stroke-width']:1.4}));
+  const num=el('text',{x:legX+18,y:ry+3,['text-anchor']:'middle',['font-family']:'Spline Sans Mono, monospace',['font-weight']:700,['font-size']:8.5,fill:'#fff'});
+  num.textContent=v[0]; leg.appendChild(num);
+  // scientific name only (italic), vertically centred with the dot
+  const sci=el('text',{x:legX+33,y:ry+3.5,['font-family']:'Fraunces, serif',['font-style']:'italic',['font-weight']:600,['font-size']:11.5,fill:'var(--ink)'});
+  sci.textContent=v[1]; leg.appendChild(sci);
+});
+svg.appendChild(leg);
+
+// pins
+STOPS.forEach(s=>{
+  const x=s.x,y=s.y;
+  const g=el('g',{class:'gh-pin'+(s.viper?' viper':''),tabindex:0,role:'button'});
+  g.setAttribute('aria-label',s.name+' \u2014 jump to '+s.dayLabel);
+  // leader line from pin to its (offset) label
+  if(s.leader){
+    g.appendChild(el('line',{class:'gh-leader',x1:x,y1:y,x2:s.lx,y2:s.ly-3}));
+  }
+  g.appendChild(el('circle',{class:'ring',cx:x,cy:y,r:13}));
+  g.appendChild(el('circle',{class:'dot',cx:x,cy:y,r:10}));
+  if(s.viper){
+    const t=el('text',{class:'vno',x:x,y:y+3.2}); t.textContent=s.viper; g.appendChild(t);
+  }
+  const lbl=el('text',{class:'lbl',x:s.lx,y:s.ly,['text-anchor']:s.lblAnchor});
+  lbl.textContent=s.name; g.appendChild(lbl);
+  const dlbl=el('text',{class:'lbl',x:s.lx,y:s.ly+13,['text-anchor']:s.lblAnchor,['font-size']:9,opacity:0.7});
+  dlbl.textContent=s.dayLabel; g.appendChild(dlbl);
+
+  function go(){
+    const target=document.getElementById('day-'+s.anchor);
+    if(!target)return;
+    target.scrollIntoView({behavior:'smooth',block:'start'});
+    target.classList.remove('gh-hi'); void target.offsetWidth; target.classList.add('gh-hi');
+    g.classList.remove('flash'); void g.getBBox(); g.classList.add('flash');
+  }
+  g.addEventListener('click',go);
+  g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});
+  svg.appendChild(g);
+});
+
+/* ---------- Live photo fetch (runs in the user's browser) ----------
+   Strategy: prefer iNaturalist research-grade observations ranked by
+   community faves (best, most representative photos), then fall back
+   to GBIF occurrence media. Always upgrade to a medium/large image. */
+async function loadPhoto(card){
+  const name = card.species;
+  const photoEl = card.el.querySelector('.gh-photo');   // the <a> wrapping the image
+  const imgEl = card.el.querySelector('img');
+  const stateEl = card.el.querySelector('.gh-ph-state');
+  const creditEl = card.el.querySelector('.gh-credit');
+  const cueEl = card.el.querySelector('.gh-viewcue');
+
+  function fail(msg){ stateEl.innerHTML = `<span>${msg||'no photo found'}</span><span style="opacity:.6">${name}</span>`; }
+  function setPhotoLink(url, label){
+    if(!url) return;
+    photoEl.setAttribute('href', url);
+    photoEl.setAttribute('target', '_blank');
+    if(label && cueEl) cueEl.innerHTML = label + ' &rarr;';
+  }
+  function show(url, who, credLink){
+    imgEl.onload = ()=>{ imgEl.classList.add('loaded'); stateEl.style.display='none'; };
+    imgEl.onerror = ()=> fail('image unavailable');
+    imgEl.src = url;
+    if(who){
+      creditEl.style.display='block';
+      // credit stays a small link to the exact photo's source; clicking the image goes to the species page
+      creditEl.innerHTML = credLink ? `<a href="${credLink}" target="_blank" rel="noopener">&copy; ${who}</a>` : `&copy; ${who}`;
+    }
+  }
+  // iNaturalist serves square/small/medium/large/original variants in the URL
+  function upsize(u){ return u ? u.replace(/\/(square|small|thumb)\./,'/medium.') : u; }
+
+  // ---- 1) iNaturalist ----
+  async function tryINat(){
+    // Query by name, but request several and VERIFY the scientific name matches
+    // exactly — iNat's fuzzy search will otherwise hand back a sibling species.
+    const want = name.trim().toLowerCase();
+    const tx = await fetch(`https://api.inaturalist.org/v1/taxa?q=${encodeURIComponent(name)}&rank=species,subspecies&per_page=10`).then(r=>r.json());
+    const results = tx.results || [];
+    // 1) exact scientific-name match (case-insensitive)
+    let taxon = results.find(t => (t.name||'').trim().toLowerCase() === want);
+    // 2) if we searched a binomial, accept an exact match on the first two words
+    if(!taxon){
+      const wantBino = want.split(/\s+/).slice(0,2).join(' ');
+      taxon = results.find(t => (t.name||'').trim().toLowerCase().split(/\s+/).slice(0,2).join(' ') === wantBino
+                                 && (t.rank==='species' || t.rank==='subspecies'));
+    }
+    // No verified match -> do NOT show a possibly-wrong photo; let GBIF (also name-keyed) try.
+    if(!taxon) return false;
+
+    // clicking the photo always opens THIS species' iNaturalist taxon page
+    setPhotoLink(`https://www.inaturalist.org/taxa/${taxon.id}`, 'iNaturalist');
+
+    // a) the taxon's own default photo is usually a curated, high-quality shot
+    const tphoto = taxon.taxon_photos && taxon.taxon_photos[0] && taxon.taxon_photos[0].photo;
+    // b) also pull top research-grade observations FOR THIS taxon id, ranked by faves
+    const obs = await fetch(`https://api.inaturalist.org/v1/observations?taxon_id=${taxon.id}&quality_grade=research&photos=true&order_by=votes&per_page=8`).then(r=>r.json());
+    const cands=[];
+    if(tphoto && tphoto.url) cands.push({url:tphoto.url, who:(tphoto.attribution||'iNaturalist'), link:`https://www.inaturalist.org/taxa/${taxon.id}`});
+    (obs.results||[]).forEach(o=>{
+      const ph=o.photos && o.photos[0];
+      if(ph && ph.url) cands.push({url:ph.url, who:(ph.attribution|| (o.user&&o.user.name) ||'iNaturalist'), link:`https://www.inaturalist.org/observations/${o.id}`});
+    });
+    if(!cands.length) return false;
+    const c=cands[0];
+    show(upsize(c.url), c.who.replace(/^\(c\)\s*/,'').replace(/, .*$/,''), c.link);
+    return true;
+  }
+
+  // ---- 2) GBIF fallback ----
+  async function tryGBIF(){
+    const m = await fetch(`https://api.gbif.org/v1/species/match?name=${encodeURIComponent(name)}&strict=true`).then(r=>r.json());
+    // Only trust an exact/high-confidence match on the same scientific name.
+    const want = name.trim().toLowerCase();
+    const matchedName = (m.canonicalName || m.species || m.scientificName || '').trim().toLowerCase();
+    const okType = (m.matchType==='EXACT') || (m.confidence>=95 && m.matchType!=='NONE');
+    const sameName = matchedName && (matchedName===want || want.startsWith(matchedName) || matchedName.startsWith(want));
+    const key = m.usageKey || m.acceptedUsageKey;
+    if(!key || !okType || !sameName) return false;
+
+    const occ = await fetch(`https://api.gbif.org/v1/occurrence/search?taxon_key=${key}&media_type=StillImage&basisOfRecord=HUMAN_OBSERVATION&limit=20`).then(r=>r.json());
+    for(const rec of (occ.results||[])){
+      const media=(rec.media||[]).find(x=>x.type==='StillImage' && x.identifier);
+      if(media){
+        const who=media.rightsHolder||media.creator||rec.recordedBy||'GBIF contributor';
+        // photo links to the iNaturalist taxon page for THIS exact name
+        setPhotoLink(`https://www.inaturalist.org/search?q=${encodeURIComponent(name)}`, 'iNaturalist');
+        show(media.identifier, who, rec.key?`https://www.gbif.org/occurrence/${rec.key}`:null);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  try{
+    if(await tryINat()) return;
+    if(await tryGBIF()) return;
+    fail();
+  }catch(e){
+    // network hiccup on one source: try the other before giving up
+    try{ if(await tryGBIF()) return; }catch(_){}
+    fail('offline');
+  }
+}
+
+/* Lazy-load with IntersectionObserver, throttled so we are gentle on the API */
+const queue = [];
+let active = 0;
+const MAX = 4;
+function pump(){
+  while(active < MAX && queue.length){
+    const c = queue.shift();
+    active++;
+    loadPhoto(c).finally(()=>{ active--; pump(); });
+  }
+}
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach(en=>{
+    if(en.isIntersecting){
+      const c = cards.find(x=>x.el===en.target);
+      if(c && !c.queued){ c.queued=true; queue.push(c); io.unobserve(en.target); pump(); }
+    }
+  });
+},{rootMargin:'400px'});
+cards.forEach(c=>io.observe(c.el));
+</script>
